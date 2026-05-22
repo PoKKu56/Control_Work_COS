@@ -98,17 +98,14 @@ class HybridImageFilter:
         energy_low, energy_mid, energy_high = self.analyze_energy_bands(spectrum)
 
         threshold = 0.25
-
-        # high-frequency handling
+        
         if energy_high > threshold:
             high_component = self.gaussian_filter(image, sigma=1)
         else:
             high_component = self.gaussian_filter(image, sigma=2)
 
-        # low-frequency structure
         low_component = self.frequency_lowpass(image)
 
-        # adaptive fusion
         result = (
             0.6 * low_component +
             0.4 * high_component
@@ -120,13 +117,11 @@ class HybridImageFilter:
 
         coeffs = pywt.wavedec2(image, 'db4', level=2)
 
-        # low-frequency part (approximation)
         approx = coeffs[0]
         approx_filtered = self.frequency_lowpass(approx, cutoff_ratio=0.3)
 
         new_coeffs = [approx_filtered]
 
-        # detail coefficients
         for detail in coeffs[1:]:
             cH, cV, cD = detail
 

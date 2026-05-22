@@ -11,6 +11,9 @@ class ImageFilter:
     def load_image(self, path):
         """Загрузка изображения в формате PGM/PPM или через Pillow"""
         #TODO Реализовать загрузку изображения
+        if isinstance(path, np.ndarray):
+            return path.astype(np.float32)
+
         image = Image.open(path).convert("L")
         return np.array(image, dtype=np.float32)
     

@@ -1,51 +1,48 @@
-from models.blur_filters import BlurFilters
-from models.edge_detection_filters import EdgeDetectionFilters
-from models.fourier_transformer import FourierTransformer
-from models.image_filter import ImageFilter
-
-
 import time
+import numpy as np
 import matplotlib.pyplot as plt
+from PIL import Image
+from models.fourier_transformer import FourierTransformer
 
+image = Image.open("test.png").convert("L")
 
-# Загрузка изображения
-img_filter = ImageFilter("test.png")
-image = img_filter.image
+image_array = np.array(image, dtype=np.float32)
 
-ft = FourierTransformer()  
+ft = FourierTransformer()
 
-# ---------------- DFT ----------------
+start_dft = time.time()
 
-start = time.time()
+dft_result = ft.dft_2d(image_array)
 
-dft_result = ft.dft_2d(image)
+end_dft = time.time()
 
-dft_time = time.time() - start
+dft_time = end_dft - start_dft
 
-print(f"DFT time: {dft_time:.3f} sec")
+start_fft = time.time()
 
-# ---------------- FFT ----------------
+fft_result = ft.fft_2d(image_array)
 
-start = time.time()
+end_fft = time.time()
 
-fft_result = ft.fft_2d(image)
+fft_time = end_fft - start_fft
 
-fft_time = time.time() - start
+print(f"Время DFT: {dft_time:.4f} секунд")
+print(f"Время FFT: {fft_time:.4f} секунд")
 
-print(f"FFT time: {fft_time:.6f} sec")
+print(f"FFT быстрее DFT примерно в {dft_time / fft_time:.2f} раз")
+
+fft_result = ft.fft_2d(image_array)
 
 magnitude, phase = ft.visualize_spectrum(fft_result)
 
 plt.figure(figsize=(12, 5))
 
-# Амплитудный спектр
 plt.subplot(1, 2, 1)
 plt.imshow(magnitude, cmap='gray')
-plt.title("Magnitude Spectrum")
+plt.title("Амплитудный спектр")
 
-# Фазовый спектр
 plt.subplot(1, 2, 2)
 plt.imshow(phase, cmap='gray')
-plt.title("Phase Spectrum")
+plt.title("Фазовый спектр")
 
 plt.show()
